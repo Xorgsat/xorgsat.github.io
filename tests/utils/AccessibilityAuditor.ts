@@ -64,21 +64,11 @@ export class AccessibilityAuditor {
     // 1. Audit in current theme
     await this.assertCompliant();
 
-    // 2. Toggle theme and wait for actual computed backgroundColor change before auditing
+    // 2. Toggle theme, reload so WebKitGTK repaints all CSS variables cleanly, and audit alternate theme
     const themeToggle = this.page.locator('#theme-toggle');
     if (await themeToggle.isVisible()) {
-      const beforeBg = await this.page.evaluate(
-        () => getComputedStyle(document.body).backgroundColor
-      );
       await themeToggle.click();
-      await this.page
-        .waitForFunction(
-          (prev) => getComputedStyle(document.body).backgroundColor !== prev,
-          beforeBg,
-          { timeout: 3000 }
-        )
-        .catch(() => {});
-      await this.page.waitForTimeout(200);
+      await this.page.reload({ waitUntil: 'domcontentloaded' });
       await this.assertCompliant();
     }
   }
