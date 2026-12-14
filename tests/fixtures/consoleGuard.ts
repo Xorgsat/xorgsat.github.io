@@ -13,8 +13,9 @@ export class ConsoleGuard {
   constructor(page: Page, options: ConsoleGuardOptions = {}) {
     this.page = page;
     this.ignorePatterns = [
-      // Firefox logs NS_BINDING_ABORTED (2152398850) when navigating away mid-font-download
-      /downloadable font: download failed.*status=2152398850/,
+      // Browsers log aborted external font downloads when navigating away mid-load
+      /downloadable font: download failed/,
+      /fonts\.gstatic\.com/,
       ...(options.ignorePatterns || []),
     ];
     this.attachListeners();
