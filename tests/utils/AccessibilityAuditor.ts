@@ -66,7 +66,7 @@ export class AccessibilityAuditor {
     const themeToggle = this.page.locator('#theme-toggle');
     if (await themeToggle.isVisible()) {
       await themeToggle.click();
-      await this.page.waitForTimeout(100); // Allow CSS custom properties to repaint
+      await this.page.waitForTimeout(350); // Wait past 240ms --transition-normal for colors to settle
       await this.assertCompliant();
     }
   }
