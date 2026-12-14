@@ -12,7 +12,11 @@ export class ConsoleGuard {
 
   constructor(page: Page, options: ConsoleGuardOptions = {}) {
     this.page = page;
-    this.ignorePatterns = options.ignorePatterns || [];
+    this.ignorePatterns = [
+      // Firefox logs NS_BINDING_ABORTED (2152398850) when navigating away mid-font-download
+      /downloadable font: download failed.*status=2152398850/,
+      ...(options.ignorePatterns || []),
+    ];
     this.attachListeners();
   }
 
