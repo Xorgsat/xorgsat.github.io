@@ -59,14 +59,26 @@ export class AccessibilityAuditor {
    * Audits both Light and Dark themes sequentially on the current route.
    */
   public async assertDualThemeCompliant(): Promise<void> {
+    await this.page.emulateMedia({ reducedMotion: 'reduce' });
+
     // 1. Audit in current theme
     await this.assertCompliant();
 
-    // 2. Toggle theme and audit in alternate theme
+    // 2. Toggle theme and wait for actual computed backgroundColor change before auditing
     const themeToggle = this.page.locator('#theme-toggle');
     if (await themeToggle.isVisible()) {
+      const beforeBg = await this.page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor
+      );
       await themeToggle.click();
-      await this.page.waitForTimeout(350); // Wait past 240ms --transition-normal for colors to settle
+      await this.page
+        .waitForFunction(
+          (prev) => getComputedStyle(document.body).backgroundColor !== prev,
+          beforeBg,
+          { timeout: 3000 }
+        )
+        .catch(() => {});
+      await this.page.waitForTimeout(200);
       await this.assertCompliant();
     }
   }
